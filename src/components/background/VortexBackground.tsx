@@ -275,8 +275,10 @@ export function VortexBackground() {
 
     let colors = getColors();
 
+    const isStaticMode = prefersReducedMotion || window.innerWidth < 768;
+
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = window.innerWidth;
       const height = window.innerHeight;
 
@@ -285,11 +287,16 @@ export function VortexBackground() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
 
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Adjust particle count for mobile screens
-      const targetCount =
-        width < 768 ? Math.floor(config.density * 0.42) : config.density;
+      if (isStaticMode) {
+        ctx.fillStyle = colors.solidFill;
+        ctx.fillRect(0, 0, width, height);
+        return;
+      }
+
+      // Cap desktop particle density for smooth 60fps on lower-end GPUs
+      const targetCount = Math.min(config.density, 450);
 
       particles = [];
       for (let i = 0; i < targetCount; i++) {
@@ -303,52 +310,61 @@ export function VortexBackground() {
 
     resizeCanvas();
 
+    if (isStaticMode) {
+      window.addEventListener("resize", resizeCanvas);
+      return () => {
+        window.removeEventListener("resize", resizeCanvas);
+      };
+    }
+
     // Render loop with batched path strokes
     const render = () => {
-      if (isTabVisible) {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+      if (!isTabVisible) {
+        animationFrameId = 0;
+        return;
+      }
+      const width = window.innerWidth;
+      const height = window.innerHeight;
 
-        // Smooth mouse inertia
-        mouse.x += (mouse.targetX - mouse.x) * 0.12;
-        mouse.y += (mouse.targetY - mouse.y) * 0.12;
+      // Smooth mouse inertia
+      mouse.x += (mouse.targetX - mouse.x) * 0.12;
+      mouse.y += (mouse.targetY - mouse.y) * 0.12;
 
-        timeOffset += 0.0003 * config.speed;
+      timeOffset += 0.0003 * config.speed;
 
-        // Vortex 'trace' mode: draw semi-transparent background for fading trails
-        ctx.fillStyle = colors.trailFill;
-        ctx.fillRect(0, 0, width, height);
+      // Vortex 'trace' mode: draw semi-transparent background for fading trails
+      ctx.fillStyle = colors.trailFill;
+      ctx.fillRect(0, 0, width, height);
 
-        // Update all particles
+      // Update all particles
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update(
+          width,
+          height,
+          simplex,
+          timeOffset,
+          mouse,
+          config.speed,
+          config.noiseScale,
+          config.mouseRadius
+        );
+      }
+
+      // Draw particles batched by color for maximum 60fps performance
+      ctx.lineWidth = config.strokeWidth;
+      ctx.lineCap = "round";
+
+      for (let c = 0; c < 3; c++) {
+        ctx.strokeStyle = colors.strokes[c];
+        ctx.beginPath();
         for (let i = 0; i < particles.length; i++) {
-          particles[i].update(
-            width,
-            height,
-            simplex,
-            timeOffset,
-            mouse,
-            config.speed,
-            config.noiseScale,
-            config.mouseRadius
-          );
-        }
-
-        // Draw particles batched by color for maximum 60fps performance
-        ctx.lineWidth = config.strokeWidth;
-        ctx.lineCap = "round";
-
-        for (let c = 0; c < 3; c++) {
-          ctx.strokeStyle = colors.strokes[c];
-          ctx.beginPath();
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            if (p.colorIndex === c) {
-              ctx.moveTo(p.prevX, p.prevY);
-              ctx.lineTo(p.x, p.y);
-            }
+          const p = particles[i];
+          if (p.colorIndex === c) {
+            ctx.moveTo(p.prevX, p.prevY);
+            ctx.lineTo(p.x, p.y);
           }
-          ctx.stroke();
         }
+        ctx.stroke();
       }
 
       animationFrameId = requestAnimationFrame(render);
@@ -381,6 +397,12 @@ export function VortexBackground() {
 
     const onVisibilityChange = () => {
       isTabVisible = document.visibilityState !== "hidden";
+      if (isTabVisible && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      } else if (!isTabVisible && animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
     };
 
     window.addEventListener("resize", resizeCanvas);
