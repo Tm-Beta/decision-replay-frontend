@@ -152,11 +152,11 @@ export function ReviewAlerts() {
   if (!user || (!isInbox && (path !== "/" || (!rows.length && !error)))) return null;
   return (
     <aside
-      className="branch-workspace review-alerts mb-4 print:hidden illustrated-area"
+      className={`branch-workspace review-alerts mb-4 print:hidden illustrated-area${isInbox ? " review-inbox" : ""}`}
       aria-label="Outcome reminders"
     >
       {isInbox && <FloatingDetails kind="notifications" />}
-      {isInbox && <BackLink href="/">Home</BackLink>}
+      {isInbox && <div className="mobile-top-level-back"><BackLink href="/">Home</BackLink></div>}
       {isInbox && <header className="collection-heading"><h1>Notifications</h1><JournalArt kind="notifications" reaction={rows.length ? "due" : "resting"} /></header>}
       {isInbox && !available && <p>Browser reminders are unavailable here. Due reviews still appear below.</p>}
       {isInbox && available && <div className="branch-tools">
@@ -168,7 +168,13 @@ export function ReviewAlerts() {
       </div>}
       {notificationError && <p role="status">{notificationError}</p>}
       {error && <p role="status">{error}</p>}
-      {(isInbox || !!rows.length) && (
+      {isInbox && loaded && !rows.length && !error && (
+        <div className="review-alert-panel review-empty">
+          <strong>You’re all caught up</strong>
+          <p className="text-sm text-muted-foreground">Outcome reviews will appear here when they’re due.</p>
+        </div>
+      )}
+      {(!!rows.length || (isInbox && (!loaded || !!error))) && (
         <details className="review-alert-panel" open={isInbox || undefined}>
           <summary className="cursor-pointer font-semibold">
             {isInbox && !loaded ? "Outcome reviews" : <>{rows.length} outcome{" "}

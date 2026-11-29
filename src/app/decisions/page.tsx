@@ -36,8 +36,8 @@ function Groups() {
     return () => { active = false; };
   }, [viewTab]);
   return (
-    <div className="branch-workspace illustrated-area"><FloatingDetails kind="projects" />
-      <BackLink href="/">Home</BackLink>
+    <div className="collections-page branch-workspace illustrated-area"><FloatingDetails kind="projects" />
+      <div className="mobile-top-level-back"><BackLink href="/">Home</BackLink></div>
       <header className="collection-heading">
         <h1>Collections</h1>
         <JournalArt kind="projects" reaction={busy ? "thinking" : name.trim() || viewTab === "archived" ? "sorting" : "idle"} />
@@ -86,7 +86,7 @@ function Groups() {
       )}
       {viewTab === "active" && (
         <form
-          className="branch-toolbar"
+          className="create-collection-form branch-toolbar"
           onSubmit={async (e) => {
             e.preventDefault();
             if (!name.trim() || busy) return;

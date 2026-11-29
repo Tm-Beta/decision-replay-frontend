@@ -72,9 +72,6 @@ export default function DashboardPage() {
       <div className="journal-heading">
         <div>
           <h1>{user?.name ? `${user.name.split(" ")[0]}’s journal` : "Your decision journal"}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Every choice you lock in today becomes wisdom tomorrow.
-          </p>
         </div>
         <Link className="branch-primary inline-flex items-center gap-2" href="/decisions/new">
           <Plus size={17} /> New decision

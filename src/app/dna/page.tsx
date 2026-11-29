@@ -359,7 +359,7 @@ function ThinkingSpace() {
           ) : messages.length === 0 ? (
             <div className="insights-empty">
               <JournalArt kind="chat" reaction={composerFocused || text.trim() ? "listening" : "idle"} />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-accent">
+              <span className="chat-companion-name text-[11px] font-bold uppercase tracking-widest text-accent">
                 {preferences.character.name || "Sprout"}
               </span>
               <h2>What’s on your mind?</h2>
@@ -483,7 +483,7 @@ function DnaProfileView({ onAskAi }: { onAskAi?: () => void }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="decision-insights-heading flex items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="grid h-8 w-8 place-items-center rounded-xl bg-plum-900 text-cream-50 dark:bg-primary dark:text-plum-950">
@@ -512,7 +512,7 @@ function DnaProfileView({ onAskAi }: { onAskAi?: () => void }) {
       )}
 
       {profile && measured.length === 0 && (
-        <Card className="text-center py-16 px-6 border-dashed border-border/80 bg-card/60 rounded-3xl shadow-soft">
+        <Card className="text-center py-8 sm:py-14 px-4 sm:px-6 border-dashed border-border/80 bg-card/60 rounded-3xl shadow-soft">
           <div className="max-w-md mx-auto space-y-3">
             <div className="grid h-12 w-12 mx-auto place-items-center rounded-2xl bg-plum-100 dark:bg-plum-900/40 text-primary">
               <AnimatedIcon name="dna" size={24} />
@@ -521,8 +521,11 @@ function DnaProfileView({ onAskAi }: { onAskAi?: () => void }) {
               No insights yet
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Record an outcome to get started.
+              Record what happened after a decision to start seeing patterns.
             </p>
+            <Link href="/decisions/ledger" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-secondary">
+              Browse decisions
+            </Link>
           </div>
         </Card>
       )}
@@ -707,7 +710,7 @@ export default function Page() {
   return (
     <ProtectedGate>
       <div className={"dna-workspace " + (activeTab === "chat" ? "chat-mode" : "")}>
-        <div className="dna-back-link"><BackLink href="/">Home</BackLink></div>
+        <div className="dna-back-link mobile-top-level-back"><BackLink href="/">Home</BackLink></div>
         {/* Navigation Mode Selector */}
         <div className="dna-tabs flex items-center gap-2 p-1 rounded-2xl bg-card border border-border/80 shadow-dock w-fit">
           <button
