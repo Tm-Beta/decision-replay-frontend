@@ -56,6 +56,7 @@ import {
   recommendPreferencesFromPersona,
   THEME_PRESETS,
   type AgeGroup,
+  type UserGender,
   type CharacterAccessory,
   type CharacterEnergy,
   type CharacterEyes,
@@ -291,8 +292,9 @@ function SettingsStudio() {
     r = persona.role || "explorer",
     a = persona.ageGroup || "20_26",
     g = persona.goal || "life_career",
+    gen = persona.gender,
   ) => {
-    const matched = recommendPreferencesFromPersona(r, a, g);
+    const matched = recommendPreferencesFromPersona(r, a, g, gen);
     updatePreferences(matched);
   };
 
@@ -1032,6 +1034,32 @@ function SettingsStudio() {
                     }`}
                   >
                     {ag.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="text-xs font-bold block mb-2">Gender</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "male", label: "Male" },
+                    { id: "female", label: "Female" },
+                    { id: "prefer_not_to_say", label: "Prefer not to say" },
+                  ] as { id: UserGender; label: string }[]
+                ).map((gOpt) => (
+                  <button
+                    key={gOpt.id}
+                    type="button"
+                    onClick={() => updatePreferences({ persona: { gender: gOpt.id } })}
+                    className={`h-9 px-3 rounded-xl border text-xs font-semibold transition ${
+                      persona.gender === gOpt.id
+                        ? "border-accent bg-accent/15 text-foreground"
+                        : "border-border bg-background/50 text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {gOpt.label}
                   </button>
                 ))}
               </div>
