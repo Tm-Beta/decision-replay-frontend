@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
   if (typeof decisionId !== "string" || !/^[\w-]+$/.test(decisionId)) return;
   event.waitUntil(self.registration.showNotification("Decision review due", {
     body: "Open So I Chose to record your outcome.",
-    icon: "/favicon.ico",
+    icon: "/icon-192.png",
     tag: "review:" + decisionId,
     data: { path: "/decisions/" + decisionId + "/replay" },
   }));

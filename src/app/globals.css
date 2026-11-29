@@ -1117,3 +1117,34 @@ body:has(.chat-mode) footer{display:none}
 
 
 
+
+/* Give each lockup the same silhouette on every palette. */
+.brand-lockup {
+  display: inline-block;
+  flex: none;
+  width: clamp(7rem, 9vw, 10rem);
+  aspect-ratio: 208 / 60;
+  background: currentColor;
+  -webkit-mask: url("/brand-horizontal.svg") center / contain no-repeat;
+  mask: url("/brand-horizontal.svg") center / contain no-repeat;
+}
+.brand-lockup-vertical {
+  width: clamp(6rem, 8vw, 8rem);
+  aspect-ratio: 144 / 120;
+  -webkit-mask-image: url("/brand-vertical.svg");
+  mask-image: url("/brand-vertical.svg");
+}
+@media (max-width: 359px) {
+  .brand-lockup-header {
+    width: 2.25rem;
+    aspect-ratio: 1;
+    -webkit-mask-image: url("/icon.svg");
+    mask-image: url("/icon.svg");
+  }
+}
+
+/* Keep the wordmark legible even when a custom accent matches the surface. */
+.brand-palette {
+  color: hsl(var(--foreground));
+  color: color-mix(in srgb, hsl(var(--foreground)) 72%, hsl(var(--accent)));
+}

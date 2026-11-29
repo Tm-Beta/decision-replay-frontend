@@ -42,6 +42,13 @@ export const metadata: Metadata = {
   publisher: "So I Chose",
   alternates: { canonical: "https://app.soichose.com" },
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   robots: {
     index: true,
     follow: true,
@@ -64,7 +71,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "So I Chose — Decide clearly. Learn honestly.",
+        alt: "So I Chose — Choose with clarity. Move forward. Think it through. Learn as you go.",
       },
     ],
   },
@@ -96,7 +103,7 @@ const APP_JSON_LD = {
       sameAs: ["https://soichose.com", "https://github.com/Tm-Beta"],
       softwareHelp: "https://soichose.com/guides",
       releaseNotes: "https://soichose.com/security",
-      screenshot: "https://app.soichose.com/og-image.png",
+      image: "https://app.soichose.com/og-image.png",
       offers: {
         "@type": "Offer",
         price: "0",
