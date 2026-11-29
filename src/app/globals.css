@@ -56,12 +56,17 @@
     --destructive-foreground: 0 0% 100%;
   }
 
+  html {
+    overflow-x: clip;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
     @apply bg-background text-foreground antialiased selection:bg-accent/30 selection:text-foreground;
+    overflow-x: clip;
     font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
@@ -233,7 +238,7 @@
 @media(max-width:640px){.insights-header{align-items:start}.insights-header h1{font-size:2.2rem}.insights-credits{min-width:105px;padding:.7rem}.insights-chatbar{align-items:start;flex-direction:column}.insights-messages{padding:1rem}.insights-message{max-width:95%}}
 
 .dna-workspace{width:100%;max-width:1040px;margin:auto;display:flex;flex-direction:column;gap:1rem}
-.dna-workspace.chat-mode{height:calc(100dvh - 9rem);min-height:420px}
+
 .chat-mode .insights-page{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
 .chat-mode .insights-chat{display:flex;flex-direction:column;flex:1;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
 .chat-mode .insights-chatbar{padding:.25rem 0 .8rem;border:0;flex-direction:row;align-items:center}
@@ -247,8 +252,8 @@
 .chat-mode .insights-message.assistant>div{background:transparent;padding-top:0}
 .chat-mode .insights-message{max-width:90%}
 .chat-mode .insights-compose>p{text-align:center}
-body:has(.chat-mode) footer{display:none}
-@media(max-width:767px){.dna-workspace.chat-mode{height:calc(100dvh - 12rem)}.chat-mode .insights-suggestions button{padding:.65rem}.chat-mode .insights-message{max-width:100%}}
+.app-shell:has(.chat-mode) > .app-footer { display: none; }
+
 
 .dna-workspace{margin:0 auto}
 
@@ -257,7 +262,7 @@ body:has(.chat-mode) footer{display:none}
 .chat-project-menu{position:absolute;right:0;top:calc(100% + .4rem);width:240px;max-height:280px;overflow:auto;border:1px solid hsl(var(--border));border-radius:.9rem;background:hsl(var(--card));box-shadow:0 12px 36px #0005;padding:.35rem}
 .chat-project-menu button,.chat-project-menu a{display:block;width:100%;text-align:left;padding:.65rem .75rem;border-radius:.5rem;font-size:.8rem}
 .chat-project-menu button:hover,.chat-project-menu a:hover{background:hsl(var(--secondary))}
-@media(max-width:767px){.dna-workspace.chat-mode{height:calc(100dvh - 12rem)}}
+
 
 .decision-simple { max-width: 42rem; width: 100%; margin-inline: auto; }
 .decision-simple h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
@@ -1147,4 +1152,93 @@ body:has(.chat-mode) footer{display:none}
 .brand-palette {
   color: hsl(var(--foreground));
   color: color-mix(in srgb, hsl(var(--foreground)) 72%, hsl(var(--accent)));
+}
+
+.app-mobile-dock {
+  position: fixed;
+  z-index: 50;
+  inset-inline: .625rem;
+  bottom: calc(.625rem + env(safe-area-inset-bottom, 0px));
+}
+
+.app-mobile-nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-height: 3.75rem;
+  align-items: center;
+  padding: .25rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.1rem;
+  background: hsl(var(--card));
+  box-shadow: 0 8px 30px #0003;
+}
+
+.app-mobile-nav-item {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .125rem;
+  color: hsl(var(--muted-foreground));
+  border-radius: .75rem;
+  font-size: .6875rem;
+  line-height: 1.15;
+}
+
+.app-mobile-nav-item[data-active="true"] { color: hsl(var(--foreground)); font-weight: 700; }
+.app-mobile-nav-item[data-active="true"] .app-mobile-nav-icon { background: hsl(var(--accent) / .18); }
+.app-mobile-nav-icon { position: relative; display: grid; place-items: center; min-width: 2.1rem; height: 1.65rem; border-radius: .6rem; }
+.app-mobile-alert-dot { position: absolute; top: .05rem; right: .25rem; width: .45rem; height: .45rem; border-radius: 50%; background: #fbbf24; }
+
+body:has(.chat-mode) { min-height: 0; }
+.app-shell:has(.chat-mode) { height: 100dvh; min-height: 0; overflow: hidden; }
+.app-shell:has(.chat-mode) .app-header { flex-shrink: 0; }
+.app-main:has(.chat-mode) { min-height: 0; padding-bottom: 1rem; }
+.app-main:has(.chat-mode) :is(.app-page-transition, .page-arrival) { min-height: 0; }
+.app-main:has(.chat-mode) > .review-alerts { display: none; }
+.dna-workspace.chat-mode { flex: 1; height: auto; min-height: 0; gap: .65rem; }
+.chat-mode .insights-chat { overflow: visible; }
+.chat-mode .insights-chatbar { flex: none; min-width: 0; gap: .5rem; }
+.chat-toolbar-actions { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: .375rem; }
+.chat-toolbar-actions > button, .chat-project-trigger { min-height: 44px; }
+.chat-project-picker { min-width: 0; flex-shrink: 0; max-width: 45%; }
+.chat-project-trigger { width: 100%; white-space: nowrap; }
+.chat-project-trigger svg { flex: none; }
+.chat-project-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.chat-project-menu { max-width: calc(100vw - 2rem); overflow-wrap: anywhere; }
+.chat-mode .insights-messages { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: auto; }
+.chat-mode .insights-compose { flex: none; }
+.chat-mode .insights-compose textarea { font-size: 1rem; max-height: min(7rem, 24dvh); overflow-y: auto; }
+.chat-mode .insights-compose form button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.chat-mode .insights-compose form:focus-within { border-color: hsl(var(--ring)); }
+
+@media (max-width: 767px) {
+  .app-main :where(h1, h2, h3) { overflow-wrap: anywhere; }
+  .app-main :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) { max-width: 100%; }
+  .app-main :where(.branch-primary, .branch-tools > button, .branch-tools > a) { min-height: 44px; }
+  .app-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .app-header { padding-block: .625rem; }
+  .app-main:has(.chat-mode) { padding-top: .375rem; padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+  .chat-mode .dna-back-link { display: none; }
+  .dna-tabs button { min-height: 44px; }
+  .chat-mode .insights-chatbar { padding: 0 0 .375rem; }
+  .chat-toolbar-label { display: none; }
+  .chat-toolbar-actions > button { min-width: 44px; justify-content: center; padding-inline: .5rem; }
+  .chat-project-trigger { gap: .375rem; padding-inline: .5rem; }
+  .chat-mode .insights-messages { padding: .625rem .125rem; scrollbar-width: none; }
+  .chat-mode .insights-messages::-webkit-scrollbar { display: none; }
+  .chat-mode .insights-empty { margin: .5rem auto; }
+  .chat-mode .insights-suggestions { margin-top: .625rem; gap: .375rem; }
+  .chat-mode .insights-suggestions button { min-height: 44px; padding: .5rem .625rem; }
+  .chat-mode .insights-compose { padding: .375rem 0 0; }
+  .chat-mode .insights-compose form { padding: .375rem; }
+  .chat-mode .insights-compose > p { display: none; }
+  .chat-mode .insights-message { max-width: 100%; gap: .375rem; }
+  .chat-mode .insights-message p { font-size: .9375rem; }
+  html[data-chat-keyboard] .app-shell:has(.chat-mode) { height: var(--chat-viewport, 100dvh); }
+  html[data-chat-keyboard] .app-main:has(.chat-mode) { padding-bottom: .375rem; }
+  html[data-chat-keyboard] .app-shell:has(.chat-mode) .app-mobile-dock { display: none; }
 }
