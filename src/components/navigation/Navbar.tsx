@@ -150,8 +150,7 @@ export function Navbar() {
       <header className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-4">
         <Link href="/" aria-label="So I Chose home"
           className="col-start-2 inline-flex items-center gap-2 font-display text-sm font-bold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <AnimatedIcon name="compass" size={19} className="text-spring-500" />
-          <span>So I <span className="text-spring-500">Chose</span></span>
+          <span aria-hidden="true" className="brand-lockup brand-lockup-header brand-palette" />
         </Link>
         <div className="col-start-3 flex items-center justify-self-end gap-1 md:hidden">
           {isAuthenticated ? (

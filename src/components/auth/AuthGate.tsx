@@ -14,9 +14,10 @@ export function AuthGate() {
     <section className="signin-stage">
       <WelcomeSprout />
       <div className="signin-card" data-sprout-obstacle>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-spring-500 mb-2">
-          So I Chose
-        </span>
+        <div className="mb-3 flex justify-center">
+          <span className="sr-only">So I Chose</span>
+          <span aria-hidden="true" className="brand-lockup brand-lockup-vertical brand-palette" />
+        </div>
         <h1>Decide clearly.<br />Learn honestly.</h1>
         <p>Write down what you chose today, then come back to see what worked.</p>
         <MobileWelcomeSprout />

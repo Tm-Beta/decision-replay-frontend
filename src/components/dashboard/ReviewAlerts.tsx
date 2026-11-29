@@ -50,7 +50,7 @@ export function ReviewAlerts() {
           if (localStorage.getItem(seenKey) === marker) continue;
           await reg.showNotification("Decision review due", {
             body: r.title,
-            icon: "/favicon.ico",
+            icon: "/icon-192.png",
             tag: seenKey,
             data: { path: "/decisions/" + encodeURIComponent(r.id) + "/replay" },
           });
