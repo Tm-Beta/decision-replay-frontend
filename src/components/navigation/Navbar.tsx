@@ -91,6 +91,7 @@ function DockRow({
         title={label}
         aria-label={label}
         aria-current={isActive ? "page" : undefined}
+        onClick={onClick}
       >
         {content}
       </Link>
@@ -136,6 +137,16 @@ export function Navbar() {
       window.removeEventListener("focus", handleFocus);
     };
   }, [isAuthenticated, user?.id]);
+
+  function collapseDock() {
+    setIsExpanded(false);
+    setHoveredRow(null);
+  }
+
+  useEffect(() => {
+    setIsExpanded(false);
+    setHoveredRow(null);
+  }, [pathname]);
 
   const dockExpanded = isExpanded || isMenuOpen;
 
@@ -209,12 +220,11 @@ export function Navbar() {
           initial={false}
           animate={{ width: dockExpanded ? 220 : 54 }}
           transition={{ type: "spring", stiffness: 420, damping: 30 }}
-          onMouseEnter={() => setIsExpanded(true)}
-          onMouseLeave={() => {
-            if (!isMenuOpen) {
-              setIsExpanded(false);
-              setHoveredRow(null);
-            }
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setIsExpanded(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") collapseDock();
           }}
           className="fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col justify-between items-center px-2 py-3.5 rounded-2xl glass-dock shadow-dock border border-border/80 backdrop-blur-2xl overflow-visible select-none h-[21rem] gap-3"
         >
@@ -231,6 +241,7 @@ export function Navbar() {
                   key={link.href}
                   id={link.href}
                   href={link.href}
+                  onClick={collapseDock}
                   label={link.label}
                   isActive={isActive}
                   isExpanded={dockExpanded}
@@ -264,6 +275,7 @@ export function Navbar() {
               hoveredRow={hoveredRow}
               setHoveredRow={setHoveredRow}
               href="/notifications"
+              onClick={collapseDock}
               isActive={pathname === "/notifications"}
             />
           </div>
@@ -301,6 +313,7 @@ export function Navbar() {
               {/* Settings Studio Link (replaces quick theme toggle) */}
               <Link
                 href="/settings"
+                onClick={collapseDock}
                 className={`h-9 w-9 grid place-items-center rounded-xl transition-colors shrink-0 ${
                   pathname === "/settings"
                     ? "text-spring-400 bg-spring-500/15"
