@@ -154,18 +154,18 @@ export default function RootLayout({
             <div className="absolute inset-0 noise opacity-35 pointer-events-none" />
           </div>
 
-          <div className="relative z-10 flex min-h-screen flex-col justify-between overflow-x-hidden">
+          <div className="app-shell relative z-10 flex min-h-dvh flex-col justify-between overflow-x-clip">
             {/* Desktop Right Floating Dock & Mobile Header */}
             <Navbar />
 
             {/* Main Application Container (with dedicated right clearance for the dock, top clearance for corner logo, and bottom clearance for mobile nav) */}
-            <main className="flex-1 flex flex-col w-full max-w-6xl mx-auto px-4 sm:px-6 md:pr-20 lg:pr-24 pb-28 sm:pb-32 md:pb-16 pt-6 sm:pt-8 md:pt-6">
+            <main className="app-main flex-1 flex min-w-0 flex-col w-full max-w-6xl mx-auto px-4 sm:px-6 md:pr-20 lg:pr-24 pb-8 md:pb-16 pt-3 sm:pt-5 md:pt-6">
               <ReviewAlerts/>
               <PageTransition>{children}</PageTransition>
             </main>
 
             {/* Minimalist Brand Footer (Solveo style for Tm-Beta) */}
-            <footer className="mt-auto border-t border-border/40 py-3 sm:py-3.5 text-center text-xs text-muted-foreground shrink-0">
+            <footer className="app-footer mt-auto border-t border-border/40 py-3 sm:py-3.5 text-center text-xs text-muted-foreground shrink-0">
               <div className="mx-auto max-w-7xl px-4 flex items-center justify-center">
                 <p className="flex items-center justify-center flex-wrap gap-2 text-xs text-muted-foreground">
                   <span>&copy; {new Date().getFullYear()} So I Chose</span>
