@@ -957,8 +957,8 @@ function Workspace({ id }: { id: string }) {
           title={planned ? "Scenario Plans" : "Decision & Outcome Flow"}
           subtitle={
             planned
-              ? "Plan decisions and possible outcomes (If X happens → do Y). Drag cards to arrange, scroll to zoom."
-              : "Your real decisions and outcomes growing bottom-up. Drag cards to arrange, scroll to zoom."
+              ? "Map what you might do for each possible outcome."
+              : "See how your decisions and outcomes connect."
           }
           storageKey={`graph-pos:${id}:${planned ? "plans" : "tree"}`}
           nodes={graphNodes}
@@ -994,7 +994,7 @@ function Workspace({ id }: { id: string }) {
           renderInspector={renderInspector}
           emptyState={
             <div className="tree-empty">
-              <h2>{planned ? "Start planning scenarios" : "Start your decision flow"}</h2>
+              <h2>{planned ? "Start planning scenarios" : "No decisions yet"}</h2>
               <p>
                 {planned
                   ? "Map out a decision and its possible outcomes before you act."

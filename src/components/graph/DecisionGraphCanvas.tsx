@@ -629,19 +629,19 @@ export function DecisionGraphCanvas({
         <div>
           <div className="graph-title-row">
             <strong>{title}</strong>
-            <span className="graph-legend">
+            {nodes.length > 0 && <span className="graph-legend">
               <span className="legend-pill decision">
                 <DecisionSymbol planned={planned} /> Decision
               </span>
               <span className="legend-pill outcome">
                 <OutcomeSymbol planned={planned} /> Outcome
               </span>
-            </span>
+            </span>}
           </div>
-          <p className="graph-subtitle">{subtitle}</p>
+          {nodes.length > 0 && <p className="graph-subtitle">{subtitle}</p>}
         </div>
 
-        <div className="graph-toolbar">
+        {nodes.length > 0 && <div className="graph-toolbar">
           {nodes.length > 3 && (
             <label className="graph-search-box">
               <Search size={13} aria-hidden="true" />
@@ -702,7 +702,7 @@ export function DecisionGraphCanvas({
               <Download size={14} /> Export
             </button>
           )}
-        </div>
+        </div>}
       </div>
 
       {/* Connect Mode Banner */}

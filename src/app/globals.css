@@ -1242,3 +1242,50 @@ body:has(.chat-mode) { min-height: 0; }
   html[data-chat-keyboard] .app-main:has(.chat-mode) { padding-bottom: .375rem; }
   html[data-chat-keyboard] .app-shell:has(.chat-mode) .app-mobile-dock { display: none; }
 }
+
+.review-empty { display: grid; gap: .3rem; }
+
+@media (max-width: 767px) {
+  .mobile-top-level-back { display: none; }
+  .journal-dashboard .journal-overview {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .6rem .25rem;
+    padding: .85rem;
+  }
+  .journal-dashboard .journal-overview > .journal-art {
+    grid-column: 2;
+    grid-row: 1;
+    width: 5rem;
+    height: 3.5rem;
+  }
+  .journal-overview > .journal-metrics { grid-column: 1; grid-row: 1; gap: .4rem; }
+  .journal-overview > .journal-progress { grid-column: 1 / -1; border-top: 1px solid hsl(var(--border)); padding-top: .35rem; }
+  .journal-progress > a { min-height: 44px; justify-self: start; }
+  .journal-metrics span { font-size: .69rem; line-height: 1.25; }
+  .journal-metrics strong { font-size: 1.4rem; }
+  .journal-section-heading a { min-height: 44px; }
+  .collections-page .collection-views { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr .85fr; gap: .15rem; }
+  .collections-page .collection-views a { min-height: 44px; padding: .375rem .2rem; text-align: center; justify-content: center; font-size: .73rem; }
+  .create-collection-form.branch-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .create-collection-form label { min-width: 0; }
+  .create-collection-form input { width: 100%; font-size: 1rem; }
+  .review-inbox .collection-heading .journal-art, .decision-insights-heading > .journal-art { width: 6rem; height: 4rem; flex: none; margin: 0; }
+  .review-inbox .collection-heading { min-height: 4rem; }
+  .graph-canvas-shell .tree-empty { padding: 1.25rem .25rem; gap: .6rem; }
+  .graph-canvas-shell .tree-empty h2 { font-size: 1.2rem; }
+  .graph-canvas-shell .tree-empty p { font-size: .875rem; }
+  :is(.journal-overview, .decision-insights-heading, .review-inbox .collection-heading, .chat-mode .insights-empty) > .journal-art .sprout {
+    scale: .72;
+    transform-origin: center bottom;
+  }
+  .chat-companion-name { display: block; }
+  .chat-mode .insights-empty h2 { font-size: clamp(1.2rem, 5vw, 1.5rem); margin-top: .15rem; }
+  .chat-mode .insights-empty > .journal-art { height: 4.25rem; }
+  .chat-mode .insights-suggestions button { text-align: left; font-size: .875rem; align-items: center; background: hsl(var(--card) / .6); }
+  .chat-mode .insights-suggestions button > span { flex: none; color: hsl(var(--muted-foreground)); }
+}
+@media (max-width: 359px) {
+  .create-collection-form.branch-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .journal-overview > .journal-metrics { column-gap: .25rem; }
+  .journal-dashboard .journal-overview > .journal-art { width: 4.25rem; }
+}
