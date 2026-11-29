@@ -147,29 +147,13 @@ export function Navbar() {
 
   return (
     <>
-      <header className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-4">
+      <header className="app-header relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-4">
         <Link href="/" aria-label="So I Chose home"
           className="col-start-2 inline-flex items-center gap-2 font-display text-sm font-bold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
           <span aria-hidden="true" className="brand-lockup brand-lockup-header brand-palette" />
         </Link>
         <div className="col-start-3 flex items-center justify-self-end gap-1 md:hidden">
-          {isAuthenticated ? (
-            <>
-              <Link
-                href="/settings"
-                aria-label="Settings"
-                title="Settings"
-                className={`h-9 w-9 grid place-items-center rounded-xl transition-colors ${
-                  pathname === "/settings"
-                    ? "text-spring-400 bg-spring-500/15"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
-                }`}
-              >
-                <Settings className="h-4 w-4" />
-              </Link>
-              <UserMenu side="bottom" />
-            </>
-          ) : (
+          {!isAuthenticated && (
             <Link
               href="https://github.com/Tm-Beta"
               target="_blank"
