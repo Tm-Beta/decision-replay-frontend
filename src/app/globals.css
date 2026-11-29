@@ -82,18 +82,32 @@
   }
   
   .glass-panel {
-    background: hsl(var(--card) / 0.75);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: hsl(var(--card) / 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid hsl(var(--border) / 0.65);
   }
 
   .glass-dock {
-    background: linear-gradient(180deg, hsl(var(--card) / 0.92) 0%, hsl(var(--card) / 0.78) 100%);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    background: linear-gradient(180deg, hsl(var(--card) / 0.94) 0%, hsl(var(--card) / 0.86) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid hsl(var(--border) / 0.85);
     box-shadow: 0 16px 40px -8px rgba(49, 20, 48, 0.15), 0 0 1px 1px hsl(var(--border) / 0.3);
+  }
+
+  @media (max-width: 767px) {
+    .glass-panel {
+      background: hsl(var(--card) / 0.96);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .glass-dock {
+      background: hsl(var(--card) / 0.97);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 
   .dark .glass-dock {
