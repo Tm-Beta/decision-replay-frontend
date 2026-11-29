@@ -53,6 +53,8 @@ function ThinkingSpace() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const scroll = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const followLatest = useRef(true);
   const [projectMenu,setProjectMenu]=useState(false);
 
   const refreshSessions = useCallback(() => {
@@ -69,6 +71,7 @@ function ThinkingSpace() {
   }, [refreshSessions]);
 
   const loadChat = useCallback((opts?: { sessionId?: string | null; projectId?: string }) => {
+    followLatest.current = true;
     setLoading(true);
     setError("");
     const qs = new URLSearchParams();
@@ -90,8 +93,16 @@ function ThinkingSpace() {
   }, [project, loadChat]);
 
   useEffect(() => {
-    scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: "smooth" });
+    const list = scroll.current;
+    if (list && followLatest.current) list.scrollTop = list.scrollHeight;
   }, [messages, sending]);
+
+  useEffect(() => {
+    const input = composer.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight}px`;
+  }, [text]);
 
   function startNewChat() {
     setActiveSessionId(null);
@@ -114,6 +125,7 @@ function ThinkingSpace() {
   async function send(value = text) {
     const message = value.trim();
     if (!message || sending || loading || remaining === 0) return;
+    followLatest.current = true;
     setSending(true);
     setError("");
     setText("");
@@ -154,9 +166,12 @@ function ThinkingSpace() {
     <section className="insights-page">
       <div className="insights-chat">
         <div className="insights-chatbar">
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="chat-toolbar-actions">
             <button
               type="button"
+              aria-label="Previous chats"
+              aria-expanded={historyOpen}
+              disabled={sending}
               onClick={() => setHistoryOpen((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 historyOpen
@@ -165,7 +180,7 @@ function ThinkingSpace() {
               }`}
             >
               <History size={14} />
-              <span>Previous chats</span>
+              <span className="chat-toolbar-label">Previous chats</span>
               {sessions.length > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-secondary text-[10px] font-bold">
                   {sessions.length}
@@ -174,11 +189,13 @@ function ThinkingSpace() {
             </button>
             <button
               type="button"
+              aria-label="New chat"
+              disabled={sending}
               onClick={startNewChat}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition"
             >
               <MessageSquarePlus size={14} />
-              <span>New chat</span>
+              <span className="chat-toolbar-label">New chat</span>
             </button>
             <span className="chat-credit-count">{remaining === null ? "—" : remaining} credits left today</span>
             {decisionId && (
@@ -196,7 +213,7 @@ function ThinkingSpace() {
             )}
           </div>
           <div className="chat-project-picker">
-            <button type="button" className="chat-project-trigger" disabled={sending} aria-expanded={projectMenu} aria-label="Choose a collection" onClick={()=>setProjectMenu(!projectMenu)}><FolderOpen size={16}/>{projects.find(p=>p.id===project)?.name || (decisionId ? "Selected decision" : "All decisions")}<span>⌄</span></button>
+            <button type="button" className="chat-project-trigger" disabled={sending} aria-expanded={projectMenu} aria-label="Choose a collection" onClick={()=>setProjectMenu(!projectMenu)}><FolderOpen size={16}/><span className="chat-project-label">{projects.find(p=>p.id===project)?.name || (decisionId ? "Selected decision" : "All decisions")}</span><span aria-hidden="true">⌄</span></button>
             {projectMenu && <div className="chat-project-menu"><button type="button" onClick={()=>{setDecisionId(undefined);setProject("");setProjectMenu(false)}}>All decisions {project===""?"✓":""}</button>{projects.map(p=><button key={p.id} type="button" onClick={()=>{setDecisionId(undefined);setProject(p.id);setProjectMenu(false)}}>{p.name}{project===p.id?" ✓":""}</button>)}{projects.length===0&&<Link href="/decisions">Create a collection ↗</Link>}</div>}
           </div>
         </div>
@@ -325,7 +342,17 @@ function ThinkingSpace() {
           )}
         </AnimatePresence>
 
-        <div ref={scroll} className="insights-messages illustrated-area" aria-live="polite">
+        <div
+          ref={scroll}
+          className="insights-messages illustrated-area"
+          tabIndex={0}
+          role="log"
+          aria-label="Conversation"
+          onScroll={(event) => {
+            const list = event.currentTarget;
+            followLatest.current = list.scrollHeight - list.scrollTop - list.clientHeight < 72;
+          }}
+        >
           {!messages.length && <FloatingDetails kind="chat" />}
           {loading ? (
             <p className="insights-loading">Loading your conversation…</p>
@@ -388,16 +415,17 @@ function ThinkingSpace() {
             }}
           >
             <textarea
+              ref={composer}
               aria-label="Your message"
               onFocus={() => setComposerFocused(true)}
               onBlur={() => setComposerFocused(false)}
-              placeholder="What's on your mind? (Press Enter to send)"
-              rows={2}
+              placeholder="Message your companion"
+              rows={1}
               maxLength={4000}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) {
                   e.preventDefault();
                   send();
                 }
@@ -651,13 +679,37 @@ export default function Page() {
     if (new URLSearchParams(window.location.search).get("tab") === "insights") setActiveTab("dna");
   }, []);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (activeTab !== "chat" || !viewport) return;
+    const root = document.documentElement;
+    function fitKeyboard() {
+      if (!viewport) return;
+      const keyboard = Math.abs(viewport.scale - 1) < 0.01
+        && document.activeElement?.matches(".insights-compose textarea")
+        && window.innerHeight - viewport.height > 100;
+      root.toggleAttribute("data-chat-keyboard", Boolean(keyboard));
+      if (keyboard) root.style.setProperty("--chat-viewport", `${viewport.height}px`);
+      else root.style.removeProperty("--chat-viewport");
+    }
+    viewport.addEventListener("resize", fitKeyboard);
+    document.addEventListener("focusin", fitKeyboard);
+    document.addEventListener("focusout", fitKeyboard);
+    return () => {
+      viewport.removeEventListener("resize", fitKeyboard);
+      document.removeEventListener("focusin", fitKeyboard);
+      document.removeEventListener("focusout", fitKeyboard);
+      root.removeAttribute("data-chat-keyboard");
+      root.style.removeProperty("--chat-viewport");
+    };
+  }, [activeTab]);
 
   return (
     <ProtectedGate>
       <div className={"dna-workspace " + (activeTab === "chat" ? "chat-mode" : "")}>
-      <BackLink href="/">Home</BackLink>
+        <div className="dna-back-link"><BackLink href="/">Home</BackLink></div>
         {/* Navigation Mode Selector */}
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-card border border-border/80 shadow-dock w-fit">
+        <div className="dna-tabs flex items-center gap-2 p-1 rounded-2xl bg-card border border-border/80 shadow-dock w-fit">
           <button
             type="button"
             aria-pressed={activeTab === "chat"}
