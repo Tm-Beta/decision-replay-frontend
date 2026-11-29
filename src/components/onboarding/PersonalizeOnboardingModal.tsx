@@ -33,6 +33,7 @@ import {
   THEME_PRESETS,
   type AgeGroup,
   type CharacterId,
+  type UserGender,
   type UserGoal,
   type UserPreferences,
   type UserRole,
@@ -70,6 +71,12 @@ const GOALS: { id: UserGoal; label: string; icon: React.ReactNode }[] = [
   { id: "other", label: "Other", icon: <MoreHorizontal size={15} /> },
 ];
 
+const GENDERS: { id: UserGender; label: string }[] = [
+  { id: "male", label: "Male" },
+  { id: "female", label: "Female" },
+  { id: "prefer_not_to_say", label: "Prefer not to say" },
+];
+
 export function PersonalizeOnboardingModal() {
   const { isAuthenticated, isHydrated, user } = useAuthStore();
   const { preferences, updatePreferences, accountPrefsReady } = useTheme();
@@ -77,6 +84,7 @@ export function PersonalizeOnboardingModal() {
   const [role, setRole] = useState<UserRole>("explorer");
   const [customRole, setCustomRole] = useState("");
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("20_26");
+  const [gender, setGender] = useState<UserGender>("prefer_not_to_say");
   const [goal, setGoal] = useState<UserGoal>("life_career");
   const [customGoal, setCustomGoal] = useState("");
   const [customDraft, setCustomDraft] = useState<UserPreferences | null>(null);
@@ -86,7 +94,7 @@ export function PersonalizeOnboardingModal() {
   if (!isHydrated || !isAuthenticated || !user || !accountPrefsReady) return null;
   if (preferences.onboardingCompleted) return null;
 
-  const baseRecommended = recommendPreferencesFromPersona(role, ageGroup, goal);
+  const baseRecommended = recommendPreferencesFromPersona(role, ageGroup, goal, gender);
   const activePreview = customDraft ?? baseRecommended;
   const charMeta = CHARACTER_CATALOG[activePreview.character.id];
   const presetMeta = THEME_PRESETS.find((p) => p.id === activePreview.presetId);
@@ -98,7 +106,7 @@ export function PersonalizeOnboardingModal() {
   };
 
   const handleEnterStep3 = () => {
-    const rec = recommendPreferencesFromPersona(role, ageGroup, goal);
+    const rec = recommendPreferencesFromPersona(role, ageGroup, goal, gender);
     previewThemeLive(rec);
     setStep(3);
   };
@@ -108,7 +116,7 @@ export function PersonalizeOnboardingModal() {
     const merged: UserPreferences = {
       ...activePreview,
       ...rand,
-      persona: { role, ageGroup, goal },
+      persona: { role, ageGroup, gender, goal },
       character: {
         ...activePreview.character,
         ...(rand.character || {}),
@@ -248,6 +256,28 @@ export function PersonalizeOnboardingModal() {
                     }`}
                   >
                     {ag.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
+                Gender
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {GENDERS.map((gOpt) => (
+                  <button
+                    key={gOpt.id}
+                    type="button"
+                    onClick={() => setGender(gOpt.id)}
+                    className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition ${
+                      gender === gOpt.id
+                        ? "border-accent bg-accent/15 text-foreground"
+                        : "border-border bg-background/50 text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {gOpt.label}
                   </button>
                 ))}
               </div>
