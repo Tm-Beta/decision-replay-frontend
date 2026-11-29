@@ -17,6 +17,7 @@ export type UserRole =
   | "mindful"
   | "other";
 export type AgeGroup = "under_20" | "20_26" | "27_35" | "36_45" | "46_plus";
+export type UserGender = "male" | "female" | "prefer_not_to_say";
 export type UserGoal =
   | "life_career"
   | "ideas_projects"
@@ -32,6 +33,7 @@ export interface UserPersona {
   role?: UserRole;
   customRole?: string;
   ageGroup?: AgeGroup;
+  gender?: UserGender;
   goal?: UserGoal;
   customGoal?: string;
 }
@@ -241,6 +243,7 @@ export function recommendPreferencesFromPersona(
   role: UserRole,
   ageGroup: AgeGroup,
   goal: UserGoal,
+  gender?: UserGender,
 ): UserPreferences {
   let presetId = "midnight-velvet";
   let charId: CharacterId = "sprout";
@@ -300,6 +303,31 @@ export function recommendPreferencesFromPersona(
     energy = "calm";
   }
 
+  // Psychological tuning based on gender preference
+  if (gender === "female") {
+    if (presetId === "amber-dusk" || presetId === "ocean-aurora") {
+      presetId = goal === "ideas_projects" || role === "creator" ? "midnight-velvet" : "forest-sage";
+    }
+    if (charId === "pebble" || charId === "spark") {
+      charId = goal === "tough_calls" || role === "researcher" ? "nova" : "lumi";
+      accessory = "halo";
+    }
+    if (tone === "direct" && goal !== "ideas_projects") {
+      tone = "warm";
+    }
+  } else if (gender === "male") {
+    if (presetId === "butter-plum" || presetId === "midnight-velvet") {
+      presetId = goal === "daily_habits" ? "forest-sage" : "ocean-aurora";
+    }
+    if (charId === "mochi" || charId === "lumi") {
+      charId = goal === "ideas_projects" ? "spark" : "pebble";
+      accessory = "glasses";
+    }
+    if (tone === "warm" && (goal === "tough_calls" || goal === "money_investing")) {
+      tone = "socratic";
+    }
+  }
+
   const preset = THEME_PRESETS.find((p) => p.id === presetId) ?? THEME_PRESETS[0];
   const charMeta = CHARACTER_CATALOG[charId];
 
@@ -312,7 +340,7 @@ export function recommendPreferencesFromPersona(
     vortexIntensity: energy === "calm" ? 55 : 75,
     defaultLanding: "/",
     showFloatingArt: true,
-    persona: { role, ageGroup, goal },
+    persona: { role, ageGroup, gender, goal },
     character: {
       id: charId,
       name: charMeta.defaultName,
