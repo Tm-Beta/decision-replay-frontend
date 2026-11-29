@@ -1209,7 +1209,7 @@ body:has(.chat-mode) { min-height: 0; }
 .chat-project-trigger svg { flex: none; }
 .chat-project-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .chat-project-menu { max-width: calc(100vw - 2rem); overflow-wrap: anywhere; }
-.chat-mode .insights-messages { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: auto; }
+.chat-mode .insights-messages { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / 0.28) transparent; scrollbar-gutter: auto; }
 .chat-mode .insights-compose { flex: none; }
 .chat-mode .insights-compose textarea { font-size: 1rem; max-height: min(7rem, 24dvh); overflow-y: auto; }
 .chat-mode .insights-compose form button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
